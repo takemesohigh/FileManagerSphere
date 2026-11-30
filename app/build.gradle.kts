@@ -1,5 +1,3 @@
-import java.util.Properties
-
 @Suppress("DSL_SCOPE_VIOLATION") // TODO: Remove once KTIJ-19369 is fixed
 plugins {
     id("com.android.application")
@@ -7,22 +5,9 @@ plugins {
     id("kotlin-parcelize")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
-    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
-    id("org.jetbrains.kotlin.plugin.serialization")
-    id("androidx.room")
     alias(libs.plugins.baselineprofile)
 
 }
-
-val secretsFile = rootProject.file("secrets.properties")
-val geminiApiKey = Properties().apply {
-    if (secretsFile.isFile) {
-        secretsFile.inputStream().use { load(it) }
-    }
-}.getProperty("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
-val escapedGeminiApiKey = geminiApiKey
-    .replace("\\", "\\\\")
-    .replace("\"", "\\\"")
 
 android {
     namespace = "com.etb.filemanager"
@@ -37,7 +22,6 @@ android {
 
         resValue("string", "app_version", "$versionName ($versionCode)")
         buildConfigField("String", "FILE_PROVIDER_AUTHORITY", "\"$applicationId.jn.fileprovider\"")
-        buildConfigField("String", "GEMINI_API_KEY", "\"$escapedGeminiApiKey\"")
         resValue("string", "app_provider_authority", "$applicationId.jn.app_provider")
         resValue("string", "file_provider_authority", "$applicationId.jn.file_provider")
 
@@ -91,16 +75,11 @@ android {
         }
     }
 
-    room {
-        schemaDirectory("$projectDir/schemas")
-    }
-
 }
 dependencies {
 
     val material3 = "1.2.0"
     val navigationVersion = "2.7.7"
-    val roomVersion = "2.6.1"
 
 
     // AndroidX Libraries
@@ -179,7 +158,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling")
     implementation("com.google.accompanist:accompanist-themeadapter-material:0.34.0")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
     implementation("androidx.activity:activity-compose:1.8.2")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -207,28 +185,23 @@ dependencies {
     implementation("io.coil-kt:coil-svg")
     implementation("io.coil-kt:coil-compose")
 
-    //Room
-    implementation("androidx.room:room-runtime:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
-    implementation("androidx.room:room-ktx:$roomVersion")
-
 
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
 
     //Dagger - Hilt
     implementation("com.google.dagger:hilt-android:2.50")
     implementation("androidx.hilt:hilt-navigation-compose:1.1.0")
+
+    //Room (trash). exportSchema is false and the Room Gradle plugin is not used,
+    //so no schema path reaches KSP and spaces in the project path do not matter
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
     ksp("androidx.hilt:hilt-compiler:1.1.0")
     ksp("com.google.dagger:hilt-compiler:2.50")
 
     //Baseline Profile
     baselineProfile(project(":app:benchmark"))
-
-    //GenerativeAI
-    implementation("com.google.ai.client.generativeai:generativeai:0.1.2")
-
-    //Kotlin serialization
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.2")
 
     //Ruan625Br
     implementation("com.github.Ruan625Br:FilePickerSphere:1.0.0")

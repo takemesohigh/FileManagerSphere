@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="move_to_trash">Move to trash</string>
+    <string name="delete_permanently">Delete permanently</string>
+    <string name="empty_trash">Empty trash</string>
+    <string name="trash_retention_note">Items are removed automatically after %1$d days.</string>
+    <string name="trash_restore_failed">Could not restore the item</string>
+    <string name="trash_confirm_empty">Permanently delete everything in the trash?</string>
+</resources>

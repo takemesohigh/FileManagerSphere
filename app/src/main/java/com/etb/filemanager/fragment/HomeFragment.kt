@@ -73,6 +73,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.*
 import java.io.File
 import java.nio.file.*
@@ -617,7 +618,6 @@ class HomeFragment : Fragment(), FileListener {
     override fun confirmDeleteFile(files: FileItemSet?, fileItem: FileModel?) {
         val paths: List<String>
         val title = getString(R.string.delete)
-        val textPositiveButton = requireContext().getString(R.string.delete)
         val textNegativeButton = requireContext().getString(R.string.dialog_cancel)
         val file: FileModel
 
@@ -634,14 +634,13 @@ class HomeFragment : Fragment(), FileListener {
             R.plurals.file_list_delete_count_format, paths.size, paths.size, file.fileName
         )
 
-        materialDialogUtils.createDialogInfo(
-            title, text, textPositiveButton, textNegativeButton, requireContext(), true
-        ) { dialogResult ->
-            val isConfirmed = dialogResult.confirmed
-            if (isConfirmed) {
-                delete(paths)
-            }
-        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setMessage(text)
+            .setPositiveButton(R.string.move_to_trash) { _, _ -> trash(paths) }
+            .setNeutralButton(R.string.delete_permanently) { _, _ -> delete(paths) }
+            .setNegativeButton(textNegativeButton, null)
+            .show()
 
     }
 
@@ -1023,6 +1022,15 @@ class HomeFragment : Fragment(), FileListener {
             refresh()
         }
 
+    }
+
+    private fun trash(paths: List<String>) {
+        askPermission()
+        val intent = Intent(requireContext(), FileOperationService::class.java)
+        intent.putStringArrayListExtra("sourcePaths", ArrayList(paths))
+        intent.putExtra("destinationPath", "null")
+        intent.putExtra("operation", FileOperation.TRASH)
+        ContextCompat.startForegroundService(requireContext(), intent)
     }
 
     private fun delete(paths: List<String>) {
