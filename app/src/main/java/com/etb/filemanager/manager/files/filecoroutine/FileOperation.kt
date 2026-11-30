@@ -8,6 +8,7 @@
 package com.etb.filemanager.manager.files.filecoroutine
 
 import android.util.Log
+import com.etb.filemanager.data.trash.TrashManager
 import com.etb.filemanager.manager.files.filecoroutine.CompressionType.SEVENZ
 import com.etb.filemanager.manager.files.filecoroutine.CompressionType.TAR
 import com.etb.filemanager.manager.files.filecoroutine.CompressionType.TARGZ
@@ -62,6 +63,7 @@ suspend fun performFileOperation(
 
             when (operation) {
                 FileOperation.DELETE -> deleteFile(sourcePath!!, progressListener)
+                FileOperation.TRASH -> trashFiles(sourcePath!!, progressListener)
                 FileOperation.CREATE -> create(sourcePath!!, createDir!!, progressListener)
                 FileOperation.RENAME -> rename(sourcePath!!, newNames!!, progressListener)
                 FileOperation.MOVE -> move(sourcePath!!, destinationPath!!, progressListener)
@@ -98,6 +100,20 @@ private fun deleteFile(
         } catch (e: IOException) {
             e.printStackTrace()
         }
+    }
+}
+
+
+private suspend fun trashFiles(
+    paths: List<String>, progressListener: (Int) -> Unit
+) {
+    var completedFiles = 0
+    val totalFiles = paths.size
+
+    for (path in paths) {
+        TrashManager.moveToTrash(path)
+        completedFiles++
+        sendProgress(progressListener, completedFiles * 100 / totalFiles)
     }
 }
 
@@ -596,5 +612,5 @@ enum class CompressionType {
 }
 
 enum class FileOperation {
-    DELETE, CREATE, RENAME, MOVE, COPY, COMPRESS, EXTRACT
+    DELETE, TRASH, CREATE, RENAME, MOVE, COPY, COMPRESS, EXTRACT
 }

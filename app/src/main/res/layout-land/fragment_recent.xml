@@ -419,6 +419,14 @@
                                 app:layout_constraintVertical_bias="0.0" />
                     </androidx.constraintlayout.widget.ConstraintLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <androidx.compose.ui.platform.ComposeView
+                        android:id="@+id/cvRecentFiles"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="@+id/cRecentImage"
+                        app:layout_constraintEnd_toEndOf="@+id/cRecentImage"
+                        app:layout_constraintTop_toBottomOf="@+id/cRecentImage" />
             </androidx.constraintlayout.widget.ConstraintLayout>
         </LinearLayout>
     </ScrollView>

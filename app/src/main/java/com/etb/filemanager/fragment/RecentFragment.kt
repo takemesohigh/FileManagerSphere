@@ -11,6 +11,18 @@ import android.Manifest
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.lifecycleScope
+import com.etb.filemanager.compose.feature.presentation.recentfiles.RecentFile
+import com.etb.filemanager.compose.feature.presentation.recentfiles.RecentFilesCard
+import com.etb.filemanager.compose.feature.presentation.recentfiles.RecentFilesLoader
+import com.etb.filemanager.files.util.FileUtil
+import com.etb.filemanager.ui.theme.FileManagerTheme
+import com.etb.filemanager.compose.feature.presentation.trash.TrashActivity
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -101,6 +113,7 @@ class RecentFragment : Fragment(), ItemListener {
         initCategoryItem()
         initClick()
         setRecentImages()
+        initRecentFiles()
 
         val callback: OnBackPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -129,6 +142,36 @@ class RecentFragment : Fragment(), ItemListener {
         modalBottomSheetAddCategory.show(parentFragmentManager, ModalBottomSheetAddCategory.TAG)
     }
 
+    private var recentFiles by mutableStateOf<List<RecentFile>>(emptyList())
+
+    private fun initRecentFiles() {
+        val composeView = requireView().findViewById<ComposeView>(R.id.cvRecentFiles)
+        composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeView.setContent {
+            FileManagerTheme {
+                RecentFilesCard(
+                    files = recentFiles,
+                    onOpen = { FileUtil().actionOpenWith(it.path, requireContext()) }
+                )
+            }
+        }
+    }
+
+    private fun loadRecentFiles() {
+        if (!isReadStoragePermissionGranted()) {
+            recentFiles = emptyList()
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            recentFiles = RecentFilesLoader.load(requireContext())
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadRecentFiles()
+    }
+
     private fun setRecentImages() {
         val recyclerView = requireView().findViewById<RecyclerView>(R.id.recy_recents_images)
         val listener = this
@@ -147,7 +190,10 @@ class RecentFragment : Fragment(), ItemListener {
         val itemStorage = requireView().findViewById<MaterialCardView>(R.id.cInternalStorage)
         val ivTrash = requireView().findViewById<ImageView>(R.id.mn_trash)
         val ivSettings = requireView().findViewById<ImageView>(R.id.iv_settings)
-        ivTrash.visibility = View.INVISIBLE
+        ivTrash.visibility = View.VISIBLE
+        ivTrash.setOnClickListener {
+            startActivity(Intent(requireContext(), TrashActivity::class.java))
+        }
         itemStorage.setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 requestPermissionLauncher.launch(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
@@ -187,12 +233,18 @@ class RecentFragment : Fragment(), ItemListener {
         val totalSpace = fileUtils.getStorageSpaceInGB(SpaceType.TOTAL)
         val freeSpace = fileUtils.getStorageSpaceInGB(SpaceType.FREE)
         val usedSpace = fileUtils.getStorageSpaceInGB(SpaceType.USED)
+        // Both indicators default to max = 100, so scale them to the real total (in GB)
+        if (totalSpace > 0) {
+            cpSpace.max = totalSpace
+            pbSpace.max = totalSpace
+        }
         val animation = ObjectAnimator.ofInt(cpSpace, "progress", 0, usedSpace)
 
 
         tvSpaceUsed.text = getString(R.string.used_space_format, usedSpace)
         tvSpaceFree.text = getString(R.string.free_space_format, freeSpace)
-        tvSpaceTotal.text = getString(R.string.total_space_format, totalSpace)
+        // Number only: the small "GB" label below it comes from the layout
+        tvSpaceTotal.text = totalSpace.toString()
         tvSpaceOf.text = getString(R.string.space_of_format, freeSpace, totalSpace)
 
         animation.duration = 1000
