@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
         android:orientation="vertical"
         android:gravity="center"
         android:layout_height="wrap_content">
@@ -9,7 +10,7 @@
 
     <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/is_shapeableImageView"
-            android:src="@drawable/ic_cj"
+            tools:src="@drawable/ic_image"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:scaleType="centerCrop"

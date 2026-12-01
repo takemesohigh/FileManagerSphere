@@ -66,12 +66,12 @@ class ImageViewerItemFragment : Fragment() {
 
         val shapeableImageView =
             imageViewerItem.findViewById<ShapeableImageView>(R.id.is_shapeableImageView)
+        // Show the neutral placeholder right away instead of an empty view while the size is read
+        shapeableImageView.setImageResource(R.drawable.ic_image)
 
         lifecycleScope.launch {
             try {
-                val bitmap = loadResizedImageAsync(path)
-                val imageWidth = bitmap.width
-                val imageHeight = bitmap.height
+                val (imageWidth, imageHeight) = loadTargetSizeAsync(path)
 
                 Glide.with(requireContext()).load(path).diskCacheStrategy(DiskCacheStrategy.ALL)
                     .apply(
@@ -86,16 +86,21 @@ class ImageViewerItemFragment : Fragment() {
         linearLayout.addView(imageViewerItem)
     }
 
-    private suspend fun loadResizedImageAsync(path: String?): Bitmap =
+    /** Reads only the image bounds and returns the downsampled size Glide should load at. */
+    private suspend fun loadTargetSizeAsync(path: String?): Pair<Int, Int> =
         withContext(Dispatchers.Default) {
             val options = BitmapFactory.Options().apply {
                 inJustDecodeBounds = true
                 BitmapFactory.decodeFile(path, this)
-                inSampleSize = calculateInSampleSize(this)
-                inJustDecodeBounds = false
             }
-
-            return@withContext BitmapFactory.decodeFile(path, options)
+            if (options.outWidth <= 0 || options.outHeight <= 0) {
+                throw java.io.IOException("Cannot read image bounds: $path")
+            }
+            val sampleSize = calculateInSampleSize(options)
+            Pair(
+                (options.outWidth / sampleSize).coerceAtLeast(1),
+                (options.outHeight / sampleSize).coerceAtLeast(1)
+            )
         }
 
     private fun calculateInSampleSize(
