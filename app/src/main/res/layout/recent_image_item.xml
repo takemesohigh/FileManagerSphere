@@ -8,7 +8,7 @@
 
     <ImageView
             android:layout_width="99dp"
-            android:layout_height="89dp" app:srcCompat="@drawable/ic_cj" android:id="@+id/imageView"
+            android:layout_height="89dp" tools:srcCompat="@drawable/ic_image" android:id="@+id/imageView"
             android:scaleType="centerCrop"
 
             app:layout_constraintTop_toTopOf="parent"

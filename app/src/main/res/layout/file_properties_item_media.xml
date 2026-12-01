@@ -16,7 +16,7 @@
             app:layout_constraintVertical_bias="0.349" android:id="@+id/linearLayout2">
         <ImageView
                 android:layout_width="45dp"
-                android:layout_height="45dp" app:srcCompat="@drawable/ic_cj"
+                android:layout_height="45dp" tools:srcCompat="@drawable/ic_image"
                 android:id="@+id/iv_preview" android:scaleType="centerCrop"
                 tools:visibility="visible"
                 tools:ignore="ContentDescription"/>

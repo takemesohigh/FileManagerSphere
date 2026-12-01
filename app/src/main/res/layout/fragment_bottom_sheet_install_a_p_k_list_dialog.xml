@@ -20,7 +20,7 @@
 
         <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/iconAPK"
-                android:src="@drawable/ic_cj"
+                tools:src="@drawable/ic_image"
                 android:layout_width="90dp"
                 android:layout_height="90dp"
                 android:scaleType="centerCrop"
